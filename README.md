@@ -1,6 +1,6 @@
 # praesidio-threats
 
-The signed community threat feed for [Praesidio](https://github.com/Godatcode/Praesidio),
+The signed community threat feed for [Praesidio](https://www.praesidio.live/),
 the runtime firewall and scanner for MCP (Model Context Protocol) servers.
 
 It lists:
