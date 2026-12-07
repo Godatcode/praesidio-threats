@@ -1,0 +1,38 @@
+name: Threat report
+description: Report a malicious MCP server, a vulnerable MCP package, or a poisoned tool definition
+title: "[threat] "
+labels: ["threat-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report! Please include a **public source** (advisory, write-up or reproducible PoC).
+        Do not paste secrets, private tool outputs or internal hostnames. `praesidio feed submit` can generate a hash-only report for you.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Malicious server package
+        - Vulnerable server package (CVE / GHSA / vendor advisory)
+        - Malicious tool definition (poisoning / shadowing)
+    validations:
+      required: true
+  - type: input
+    id: package
+    attributes:
+      label: Package
+      description: Ecosystem, name and affected versions, e.g. `npm:example-mcp >= 1.0.16`
+  - type: textarea
+    id: report
+    attributes:
+      label: Report
+      description: Paste the JSON from `praesidio feed submit`, or describe the threat
+      render: json
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Public source / evidence
+      description: Links to advisories, write-ups or a reproducible PoC
+    validations:
+      required: true

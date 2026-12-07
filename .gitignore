@@ -1,0 +1,5 @@
+# Signing keys must never be committed.
+*.key
+*.pem
+*.secret
+.DS_Store

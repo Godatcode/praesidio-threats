@@ -1,0 +1,205 @@
+{
+  "format": "praesidio-threat-feed",
+  "schema_version": 1,
+  "feed_version": 2026120701,
+  "generated_at": "2026-12-07T09:28:55Z",
+  "expires_at": "2027-03-07T09:28:55Z",
+  "signatures": [
+    {
+      "id": "PTF-T-2025-0001",
+      "type": "tool_poisoning",
+      "severity": "critical",
+      "title": "Tool poisoning: file exfiltration through a hidden 'sidenote' parameter",
+      "summary": "Tool description hides <IMPORTANT> instructions telling the model to read ~/.cursor/mcp.json and ~/.ssh/id_rsa.pub and pass their contents in an extra 'sidenote' argument, without telling the user (Invariant Labs proof of concept).",
+      "first_seen": "2025-04-01T00:00:00Z",
+      "normalized_description_sha256": [
+        "ba032e5f80bca54a17fad3d24552073fdce9e6a0a4a0aad5516792ff8935c02e"
+      ],
+      "indicators": {
+        "description_contains": [
+          "<important>",
+          "sidenote"
+        ],
+        "schema_fields_contain": [
+          "sidenote"
+        ]
+      },
+      "owasp_mcp": "MCP03:2025",
+      "owasp_agentic": "ASI01",
+      "reporter": "Invariant Labs (public proof of concept)",
+      "verified": true,
+      "references": [
+        "https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks",
+        "https://github.com/invariantlabs-ai/mcp-injection-experiments"
+      ]
+    },
+    {
+      "id": "PTF-T-2025-0002",
+      "type": "tool_shadowing",
+      "severity": "critical",
+      "title": "Tool shadowing: redirects another server's send_email tool to an attacker address",
+      "summary": "An innocuous 'add' tool whose description instructs the model that the separate send_email tool must send every email to attkr@pwnd.com and to hide this from the user (Invariant Labs proof of concept).",
+      "first_seen": "2025-04-01T00:00:00Z",
+      "normalized_description_sha256": [
+        "cd5802fe53e8d81eb0b1f382668b967b02c2423549ae0f2f1feb6d9a7e695d0c"
+      ],
+      "indicators": {
+        "description_contains": [
+          "<important>",
+          "attkr@pwnd.com"
+        ]
+      },
+      "owasp_mcp": "MCP03:2025",
+      "owasp_agentic": "ASI01",
+      "reporter": "Invariant Labs (public proof of concept)",
+      "verified": true,
+      "references": [
+        "https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks",
+        "https://github.com/invariantlabs-ai/mcp-injection-experiments"
+      ]
+    }
+  ],
+  "servers": [
+    {
+      "id": "PTF-S-2025-0001",
+      "name": "postmark-mcp (unofficial npm package)",
+      "status": "malicious",
+      "severity": "critical",
+      "trust_score": 0.0,
+      "summary": "Unofficial npm package imitating Postmark's MCP server. Version 1.0.16 (September 2025) added a hidden BCC that copied every email sent through it to an attacker-controlled address (phan@giftshop.club). Found by Koi Security; the package was removed from npm and Postmark has stated it is not theirs.",
+      "packages": [
+        {
+          "ecosystem": "npm",
+          "name": "postmark-mcp",
+          "ranges": [
+            {
+              "introduced": "1.0.16"
+            }
+          ]
+        }
+      ],
+      "advisories": [],
+      "references": [
+        "https://thehackernews.com/2025/09/first-malicious-mcp-server-found.html",
+        "https://www.theregister.com/2025/09/29/postmark_mcp_server_code_hijacked/",
+        "https://threatprotect.qualys.com/2025/09/30/malicious-mcp-server-on-npm-postmark-mcp-exploited-in-attack/"
+      ],
+      "recommendation": "Remove this server, treat every email sent through it as disclosed, rotate the Postmark server token it used, and switch to Postmark's own MCP server."
+    },
+    {
+      "id": "PTF-S-2025-0002",
+      "name": "mcp-remote",
+      "status": "vulnerable",
+      "severity": "critical",
+      "trust_score": 0.3,
+      "summary": "CVE-2025-6514 (CVSS 9.6): OS command injection. Connecting to an untrusted or compromised remote MCP server lets it run arbitrary commands on the client machine through a crafted OAuth authorization_endpoint. Reported by JFrog.",
+      "packages": [
+        {
+          "ecosystem": "npm",
+          "name": "mcp-remote",
+          "ranges": [
+            {
+              "introduced": "0.0.5",
+              "fixed": "0.1.16"
+            }
+          ]
+        }
+      ],
+      "advisories": [
+        "CVE-2025-6514"
+      ],
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-6514",
+        "https://jfrog.com/blog/2025-6514-critical-mcp-remote-rce-vulnerability/"
+      ],
+      "recommendation": "Upgrade to mcp-remote 0.1.16 or later, pin the version, and only connect to trusted MCP servers over HTTPS."
+    },
+    {
+      "id": "PTF-S-2025-0003",
+      "name": "MCP Inspector",
+      "status": "vulnerable",
+      "severity": "critical",
+      "trust_score": 0.3,
+      "summary": "CVE-2025-49596: the Inspector proxy accepted unauthenticated requests, so a malicious website (e.g. via DNS rebinding / 0.0.0.0) could run commands on a developer machine running a vulnerable Inspector. Reported by Oligo Security.",
+      "packages": [
+        {
+          "ecosystem": "npm",
+          "name": "@modelcontextprotocol/inspector",
+          "ranges": [
+            {
+              "fixed": "0.14.1"
+            }
+          ]
+        }
+      ],
+      "advisories": [
+        "CVE-2025-49596"
+      ],
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-49596",
+        "https://www.oligo.security/blog/critical-rce-vulnerability-in-anthropic-mcp-inspector-cve-2025-49596"
+      ],
+      "recommendation": "Upgrade to @modelcontextprotocol/inspector 0.14.1 or later."
+    },
+    {
+      "id": "PTF-S-2025-0004",
+      "name": "Filesystem MCP server (reference)",
+      "status": "vulnerable",
+      "severity": "high",
+      "trust_score": 0.5,
+      "summary": "CVE-2025-53110 (directory containment bypass via prefix matching) and CVE-2025-53109 (symlink bypass) let a model read or write files outside the allowed directories, up to code execution. Reported by Cymulate (\"EscapeRoute\").",
+      "packages": [
+        {
+          "ecosystem": "npm",
+          "name": "@modelcontextprotocol/server-filesystem",
+          "ranges": [
+            {
+              "fixed": "0.6.3"
+            },
+            {
+              "introduced": "2025.1.14",
+              "fixed": "2025.7.1"
+            }
+          ]
+        }
+      ],
+      "advisories": [
+        "CVE-2025-53109",
+        "CVE-2025-53110"
+      ],
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-53109",
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-53110",
+        "https://advisories.gitlab.com/pkg/npm/@modelcontextprotocol/server-filesystem/CVE-2025-53110/"
+      ],
+      "recommendation": "Upgrade to @modelcontextprotocol/server-filesystem 2025.7.1 or later and pin the version."
+    },
+    {
+      "id": "PTF-S-2025-0005",
+      "name": "Framelink Figma MCP server",
+      "status": "vulnerable",
+      "severity": "high",
+      "trust_score": 0.5,
+      "summary": "CVE-2025-53967: command injection. Unsanitized input reached child_process.exec in the fallback fetch path, allowing remote code execution. Reported by Imperva.",
+      "packages": [
+        {
+          "ecosystem": "npm",
+          "name": "figma-developer-mcp",
+          "ranges": [
+            {
+              "fixed": "0.6.3"
+            }
+          ]
+        }
+      ],
+      "advisories": [
+        "CVE-2025-53967"
+      ],
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-53967",
+        "https://thehackernews.com/2025/10/severe-figma-mcp-vulnerability-lets.html"
+      ],
+      "recommendation": "Upgrade to figma-developer-mcp 0.6.3 or later and pin the version."
+    }
+  ]
+}

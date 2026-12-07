@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Godatcode/praesidio-threats/main/schema/feed-v1.schema.json",
+  "title": "Praesidio threat feed, schema version 1",
+  "type": "object",
+  "required": ["format", "schema_version", "feed_version", "generated_at", "expires_at"],
+  "properties": {
+    "format": { "const": "praesidio-threat-feed" },
+    "schema_version": { "const": 1 },
+    "feed_version": { "type": "integer", "minimum": 1, "description": "Monotonic serial (YYYYMMDDNN)." },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "signatures": { "type": "array", "items": { "$ref": "#/$defs/signature" } },
+    "servers": { "type": "array", "items": { "$ref": "#/$defs/server" } }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "https": { "type": "string", "pattern": "^https://" },
+    "severity": { "enum": ["info", "low", "medium", "high", "critical"] },
+    "signature": {
+      "type": "object",
+      "required": ["id", "type", "severity", "first_seen"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "type": "string" },
+        "severity": { "$ref": "#/$defs/severity" },
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "first_seen": { "type": "string", "format": "date-time" },
+        "description_hash": { "$ref": "#/$defs/sha256", "description": "Legacy single exact-description hash." },
+        "description_sha256": { "type": "array", "items": { "$ref": "#/$defs/sha256" } },
+        "normalized_description_sha256": { "type": "array", "items": { "$ref": "#/$defs/sha256" } },
+        "schema_sha256": { "type": "array", "items": { "$ref": "#/$defs/sha256" } },
+        "server_name_pattern": { "type": "string" },
+        "tool_name": { "type": "string" },
+        "indicators": {
+          "type": "object",
+          "properties": {
+            "description_contains": { "type": "array", "items": { "type": "string" } },
+            "description_length_gt": { "type": "integer", "minimum": 0 },
+            "hidden_unicode": { "type": "boolean" },
+            "schema_fields_contain": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "cve": { "type": "string" },
+        "advisories": { "type": "array", "items": { "type": "string" } },
+        "owasp_mcp": { "type": "string" },
+        "owasp_agentic": { "type": "string" },
+        "reporter": { "type": "string" },
+        "verified": { "type": "boolean" },
+        "references": { "type": "array", "items": { "$ref": "#/$defs/https" } }
+      }
+    },
+    "range": {
+      "type": "object",
+      "properties": { "introduced": { "type": "string" }, "fixed": { "type": "string" } }
+    },
+    "server": {
+      "type": "object",
+      "required": ["id", "name", "status", "severity", "trust_score", "summary"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "status": { "enum": ["malicious", "vulnerable", "deprecated", "trusted"] },
+        "severity": { "$ref": "#/$defs/severity" },
+        "trust_score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "summary": { "type": "string" },
+        "packages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["ecosystem", "name"],
+            "properties": {
+              "ecosystem": { "enum": ["npm", "pypi", "docker"] },
+              "name": { "type": "string", "minLength": 1 },
+              "ranges": { "type": "array", "items": { "$ref": "#/$defs/range" } }
+            }
+          }
+        },
+        "commands": { "type": "array", "items": { "type": "string" } },
+        "advisories": { "type": "array", "items": { "type": "string" } },
+        "references": { "type": "array", "items": { "$ref": "#/$defs/https" } },
+        "recommendation": { "type": "string" },
+        "published": { "type": "string", "format": "date" }
+      }
+    }
+  }
+}
